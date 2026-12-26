@@ -1,0 +1,9 @@
+# Desktop development/testing only. The Android build takes its dependencies from
+# buildozer.spec (see README): sounddevice and vosk are NOT used on Android.
+kivy==2.3.0
+vosk==0.3.45
+sounddevice==0.4.6
+numpy
+reportlab
+Pillow
+networkx

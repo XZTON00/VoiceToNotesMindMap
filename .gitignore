@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.buildozer/
+bin/
+*.apk
+*.aab
+models/*.zip
+libs/*.aar
+libs/*/*.so
+.venv/
