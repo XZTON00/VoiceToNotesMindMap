@@ -270,6 +270,32 @@ class TestSpeech(unittest.TestCase):
                 sys.modules["sounddevice"] = previous
 
 
+class TestThemesAndFonts(unittest.TestCase):
+    def test_theme_loading_and_fallback(self):
+        from app.settings import get_theme
+        self.assertEqual(get_theme("light").name, "light")
+        self.assertEqual(get_theme("does-not-exist").name, "dark")
+        self.assertRegex(get_theme("dark").primary, r"^#[0-9A-Fa-f]{6}$")
+
+    def test_font_for_language_falls_back_to_default(self):
+        from app.utils.fonts import font_for_language
+        self.assertEqual(font_for_language("en-us"), "Roboto")
+        self.assertEqual(font_for_language(None), "Roboto")
+        fonts_dir = os.path.join(ROOT, "assets", "fonts")
+        os.makedirs(fonts_dir, exist_ok=True)
+        fake = os.path.join(fonts_dir, "NotoSansDevanagari-Regular.ttf")
+        existed = os.path.exists(fake)
+        if not existed:
+            open(fake, "wb").close()
+        try:
+            self.assertEqual(font_for_language("hi"), fake)
+        finally:
+            if not existed:
+                os.remove(fake)
+        if not existed:
+            self.assertEqual(font_for_language("hi"), "Roboto")
+
+
 class TestStatic(unittest.TestCase):
     def test_no_undefined_names_or_bad_imports(self):
         sys.path.insert(0, os.path.join(ROOT, "tools"))

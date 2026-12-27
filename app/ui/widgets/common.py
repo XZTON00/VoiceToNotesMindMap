@@ -47,6 +47,7 @@ Builder.load_string("""
     Label:
         text: ('[b]' + root.title + '[/b]')
         markup: True
+        font_name: root.font_name
         color: root.text_color
         font_size: root.font_px + dp(2)
         halign: 'left'
@@ -58,6 +59,7 @@ Builder.load_string("""
         height: dp(26)
     Label:
         text: root.preview
+        font_name: root.font_name
         color: root.subtext_color
         font_size: root.font_px - dp(2)
         halign: 'left'
@@ -96,6 +98,7 @@ class NoteCard(ButtonBehavior, Card):
     text_color = ListProperty([0.96, 0.96, 0.96, 1])
     subtext_color = ListProperty([0.69, 0.69, 0.69, 1])
     font_px = NumericProperty(16)
+    font_name = StringProperty("Roboto")
     note_id = NumericProperty(0)
     pinned = BooleanProperty(False)
     favorite = BooleanProperty(False)

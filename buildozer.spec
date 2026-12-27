@@ -1,4 +1,3 @@
-
 [app]
 
 title = Voice Notes MindMap
@@ -11,7 +10,7 @@ source.include_patterns = assets/*,assets/**/*,models/*,models/**/*
 
 version = 1.0.0
 
-requirements = python3,kivy==2.3.0,numpy,pillow,reportlab,networkx,pyjnius,android,plyer,sqlite3
+requirements = python3,kivy==2.3.0,numpy,pillow,reportlab,chardet,charset-normalizer,networkx,pyjnius,android,plyer,sqlite3
 
 orientation = portrait
 fullscreen = 0
@@ -26,16 +25,15 @@ android.permissions = RECORD_AUDIO,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 android.api = 33
 android.minapi = 24
 android.ndk = 25b
-android.build_tools_version = 35.0.0
+android.sdk_path = /usr/local/lib/android/sdk
+android.skip_update = True
 
-# Supported architectures
-android.archs = arm64-v8a,armeabi-v7a
-
+# Supported architecture
+android.archs = arm64-v8a
 android.allow_backup = True
 
 # Native Vosk libraries
 android.add_libs_arm64_v8a = libs/arm64-v8a/*.so
-android.add_libs_armeabi_v7a = libs/armeabi-v7a/*.so
 
 # Automatically accept SDK licences
 android.accept_sdk_license = True

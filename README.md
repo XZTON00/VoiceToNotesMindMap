@@ -17,13 +17,14 @@ No cloud, no API, no analytics, and **no INTERNET permission**.
 | Android microphone capture (`AudioRecord` via pyjnius) | Implemented, **untested on a device** |
 | APK build | **Not yet built.** Expect to fix some buildozer/p4a issues on the first run |
 
-Run the tests with `python -m unittest tests.test_core` (17 tests, no Kivy needed).
+Run the tests with `python -m unittest tests.test_core` (19 tests, no Kivy needed).
 
 ## Known limitations
 
 - **Urdu:** Vosk has no reliable offline Urdu model. Urdu is listed but disabled in the UI. English and Hindi work.
 - **Mind-map quality:** it is frequency-based keyword extraction, not a language model. Good for clear, topical notes; topic names can be generic.
-- **Hindi/Urdu PDFs** need Noto fonts in `assets/fonts` (see below), otherwise non-Latin text will not render.
+- **Hindi/Urdu text** needs the Noto fonts in `assets/fonts`. `tools/fetch_assets.py` downloads them (best effort; if it warns, copy `NotoSans-Regular.ttf`, `NotoSansDevanagari-Regular.ttf` and `NotoNastaliqUrdu-Regular.ttf` there yourself). Without them, Hindi shows as empty boxes in the app and in PDFs.
+- **Complex-script shaping:** ReportLab (PDF) does no text shaping, so Hindi conjuncts and Urdu letter joining can look wrong in PDF exports. TXT export is always correct. Verify on a device.
 - **APK size:** each small Vosk model is ~40–50 MB and is bundled inside the APK.
 - **"Documents folder" storage** may need extra storage permission handling on Android 11+. App-private storage always works.
 - The `users` table exists for future multi-profile support but is not used yet.
@@ -42,7 +43,7 @@ app/
   settings/                 Themes, backup/restore
   ui/                       AppServices container, screens/, widgets/
   utils/                    Paths, permissions, sample data
-assets/                     icons/ (generated), fonts/, themes/
+assets/                     icons/ (generated), fonts/ (downloaded), themes/ (dark.json, light.json: edit colors here)
 models/                     Vosk model zips (bundled in the APK)
 libs/                       libvosk.so per ABI (bundled in the APK)
 tools/                      generate_icons.py, fetch_assets.py, check_names.py
@@ -66,12 +67,25 @@ Use Linux (or WSL2 on Windows). Requires Python 3.10+, Java 17, and the packages
 pip install buildozer cython
 python tools/generate_icons.py              # only if assets/icons is missing
 python tools/fetch_assets.py                # models + native libvosk.so (needs internet, once)
-# copy NotoSans-Regular.ttf, NotoSansDevanagari-Regular.ttf, NotoNastaliqUrdu-Regular.ttf
-# into assets/fonts  (optional, needed for Hindi/Urdu PDF export)
+# (the line above also downloads the Noto fonts into assets/fonts)
 buildozer -v android debug                  # first build downloads the SDK/NDK; takes a long time
 adb install -r bin/*.apk
 adb logcat | grep -i python                 # watch for runtime errors
 ```
+
+### Build with GitHub Actions (no local setup)
+1. Create an empty GitHub repository, then from inside this folder run:
+   ```bash
+   git init -b main && git add -A && git commit -m "Initial commit"
+   git remote add origin https://github.com/<you>/<repo>.git && git push -u origin main
+   ```
+   (Uploading a `.zip` through the GitHub website does NOT unpack it. Push the unzipped folder, and make sure the hidden `.github/workflows/build-apk.yml` file is included.)
+2. Open the repo's **Actions** tab. The build starts on every push, or run it by hand with **Run workflow**.
+3. When it finishes (the first run takes 30-60+ minutes), download `voice-notes-mindmap-apk` from the run's **Artifacts**, unzip it and install the `.apk`.
+
+The workflow downloads the models and `libvosk.so` itself (they are git-ignored), and repairs the
+"Aidl not found, please install it." error automatically by installing the Android build-tools and retrying.
+If a build fails, open the failed step's log and look at the **first** `ERROR` line, not the last one.
 
 ### Native Vosk library
 `tools/fetch_assets.py` extracts `libvosk.so` from the official `vosk-android` AAR into `libs/<abi>/`.

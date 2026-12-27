@@ -18,6 +18,7 @@ from app.speech import AudioRecorder, OfflineTranscriber, QUALITY_PRESETS, Recor
 from app.ui.screens.base_screen import BaseScreen
 from app.ui.widgets.helpers import IconButton, make_topbar, paint_background, styled_label
 from app.utils import paths
+from app.utils.fonts import font_for_language
 from app.utils.permissions import ensure_microphone_permission
 
 PARAGRAPH_GAP_SECONDS = 3.0  # a pause this long in speech starts a new paragraph
@@ -99,6 +100,8 @@ class RecordingScreen(BaseScreen):
             font_size=dp(self.services.font_size), background_color=hex_to_rgba(theme.surface),
             foreground_color=hex_to_rgba(theme.text_primary), cursor_color=hex_to_rgba(theme.accent),
             hint_text_color=hex_to_rgba(theme.text_secondary), padding=(dp(14), dp(12)), multiline=True)
+        self._lang_spinner.bind(text=lambda *_: self._apply_language_font())
+        self._apply_language_font()
         self._partial_label = styled_label("", theme, 14, secondary=True, size_hint_y=None, height=dp(28),
                                            halign="left", valign="middle", shorten=True, shorten_from="left")
         self._partial_label.bind(size=lambda w, s: setattr(w, "text_size", (s[0] - dp(24), s[1])))
@@ -155,6 +158,12 @@ class RecordingScreen(BaseScreen):
         return True
 
     # -------------------------------------------------------------- recording
+
+    def _apply_language_font(self) -> None:
+        font = font_for_language(self._selected_language())
+        self._transcript.font_name = font
+        if hasattr(self, "_partial_label"):
+            self._partial_label.font_name = font
 
     def _selected_language(self) -> str:
         return self._lang_names.get(self._lang_spinner.text, "en-us")

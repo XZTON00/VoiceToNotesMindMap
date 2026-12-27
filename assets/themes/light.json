@@ -1,0 +1,13 @@
+{
+  "name": "light",
+  "background": "#FAFAFA",
+  "surface": "#FFFFFF",
+  "surface_alt": "#F0F0F5",
+  "primary": "#6C63FF",
+  "accent": "#00A99D",
+  "text_primary": "#1A1A1A",
+  "text_secondary": "#5A5A5A",
+  "danger": "#E53935",
+  "success": "#2E9E5B",
+  "divider": "#E0E0E0"
+}

@@ -19,6 +19,16 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS_DIR = os.path.join(ROOT, "models")
 LIBS_DIR = os.path.join(ROOT, "libs")
+FONTS_DIR = os.path.join(ROOT, "assets", "fonts")
+
+# Pinned commit of github.com/googlefonts/noto-fonts (flat "hinted/" layout). Noto fonts are SIL OFL licensed.
+NOTO_COMMIT = "f1c541f68eb1de8f3c14fb8eefc8adf2c2a7a1fd"
+FONT_FILES = ["NotoSans-Regular.ttf", "NotoSansDevanagari-Regular.ttf", "NotoNastaliqUrdu-Regular.ttf"]
+FONT_URL_TEMPLATES = [
+    "https://raw.githubusercontent.com/googlefonts/noto-fonts/" + NOTO_COMMIT + "/hinted/{name}",
+    "https://raw.githubusercontent.com/googlefonts/noto-fonts/" + NOTO_COMMIT + "/unhinted/{name}",
+    "https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/{stem}/{name}",
+]
 
 MODEL_URLS = {
     "vosk-model-small-en-us-0.15.zip": "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip",
@@ -78,18 +88,47 @@ def fetch_native_library() -> None:
     print(f"Done ({found} native file(s)).")
 
 
+def _looks_like_font(path: str) -> bool:
+    with open(path, "rb") as handle:
+        return handle.read(4) in (b"\x00\x01\x00\x00", b"true", b"OTTO")
+
+
+def fetch_fonts() -> None:
+    """Best-effort: a missing font only disables non-Latin text rendering, so never fail the build."""
+    os.makedirs(FONTS_DIR, exist_ok=True)
+    for name in FONT_FILES:
+        target = os.path.join(FONTS_DIR, name)
+        if os.path.isfile(target) and _looks_like_font(target):
+            print(f"Already present: {name}")
+            continue
+        for template in FONT_URL_TEMPLATES:
+            url = template.format(name=name, stem=name.split("-")[0])
+            try:
+                download(url, target)
+                if _looks_like_font(target):
+                    break
+            except Exception as exc:  # network error, 404, ...
+                print(f"  failed: {exc}")
+            if os.path.isfile(target):
+                os.remove(target)
+        else:
+            print(f"WARNING: could not download {name}. Copy it into assets/fonts manually "
+                  f"(fonts.google.com/noto); Hindi/Urdu text will not display without it.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", action="store_true")
     parser.add_argument("--lib", action="store_true")
+    parser.add_argument("--fonts", action="store_true")
     args = parser.parse_args()
-    do_all = not (args.models or args.lib)
+    do_all = not (args.models or args.lib or args.fonts)
+    if do_all or args.fonts:
+        fetch_fonts()
     if do_all or args.models:
         fetch_models()
     if do_all or args.lib:
         fetch_native_library()
-    print("\nFonts for Hindi/Urdu PDF export are NOT downloaded automatically. Copy these into assets/fonts:\n"
-          "  NotoSans-Regular.ttf, NotoSansDevanagari-Regular.ttf, NotoNastaliqUrdu-Regular.ttf (from fonts.google.com/noto)")
     return 0
 
 

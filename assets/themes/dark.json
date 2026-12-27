@@ -1,0 +1,13 @@
+{
+  "name": "dark",
+  "background": "#121212",
+  "surface": "#1E1E1E",
+  "surface_alt": "#2A2A2A",
+  "primary": "#6C63FF",
+  "accent": "#4ECDC4",
+  "text_primary": "#F5F5F5",
+  "text_secondary": "#B0B0B0",
+  "danger": "#FF6B6B",
+  "success": "#4CAF7D",
+  "divider": "#333333"
+}

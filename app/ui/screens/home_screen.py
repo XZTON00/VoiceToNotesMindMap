@@ -13,6 +13,7 @@ from kivy.uix.image import Image
 from kivy.uix.scrollview import ScrollView
 
 from app.settings import hex_to_rgba
+from app.utils.fonts import font_for_language
 from app.ui.screens.base_screen import BaseScreen
 from app.ui.screens.editor_screen import NEW_NOTE
 from app.ui.widgets.common import NoteCard, RoundedButton
@@ -179,6 +180,7 @@ class HomeScreen(BaseScreen):
             text_color=hex_to_rgba(self.theme.text_primary),
             subtext_color=hex_to_rgba(self.theme.text_secondary),
             bg_color=hex_to_rgba(self.theme.surface), font_px=dp(self.services.font_size),
+            font_name=font_for_language(note.get("language")),
         )
         return card
 

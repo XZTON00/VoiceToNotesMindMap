@@ -10,6 +10,7 @@ from kivy.uix.textinput import TextInput
 
 from app.logic import NoteService
 from app.settings import hex_to_rgba
+from app.utils.fonts import font_for_language
 from app.ui.screens.base_screen import BaseScreen
 from app.ui.widgets.common import RoundedButton
 from app.ui.widgets.helpers import IconButton, choice_popup, paint_background, prompt_text, styled_label
@@ -119,6 +120,9 @@ class EditorScreen(BaseScreen):
         note = self.services.notes.get(self._current_id)
         if note is None:
             return
+        font = font_for_language(note.get("language"))
+        self._title.font_name = font
+        self._text.font_name = font
         self._loading = True
         self._title.text = note["title"]
         self._text.text = note["content"]

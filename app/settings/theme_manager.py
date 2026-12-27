@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+import os
+from dataclasses import dataclass, fields
 
 
 @dataclass(frozen=True)
@@ -25,8 +27,28 @@ LIGHT_THEME = Theme("light", "#FAFAFA", "#FFFFFF", "#F0F0F5", "#6C63FF", "#00A99
 THEMES: dict[str, Theme] = {"dark": DARK_THEME, "light": LIGHT_THEME}
 
 
+def _themes_dir() -> str:
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return os.path.join(root, "assets", "themes")
+
+
+def load_theme_file(name: str) -> "Theme | None":
+    """Load assets/themes/<name>.json if present and valid; otherwise None."""
+    path = os.path.join(_themes_dir(), f"{name}.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        return Theme(**{f.name: str(data[f.name]) for f in fields(Theme)})
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def get_theme(name: str) -> Theme:
-    return THEMES.get(name, DARK_THEME)
+    """Theme by name. JSON files in assets/themes override the built-in palettes,
+    so colors can be changed without touching code."""
+    if name not in THEMES:
+        name = "dark"
+    return load_theme_file(name) or THEMES[name]
 
 
 def hex_to_rgba(hex_color: str, alpha: float = 1.0) -> tuple[float, float, float, float]:

@@ -7,6 +7,7 @@ from kivy.uix.scrollview import ScrollView
 from kivy.utils import escape_markup
 
 from app.settings import hex_to_rgba
+from app.utils.fonts import font_for_language
 from app.ui.screens.base_screen import BaseScreen
 from app.ui.widgets.common import NoteCard
 from app.ui.widgets.helpers import IconButton, choice_popup, make_topbar, paint_background, styled_label
@@ -52,7 +53,8 @@ class TrashScreen(BaseScreen):
                 preview=preview or "(empty note)", meta=f"Deleted {(note.get('deleted_at') or '')[:10]}",
                 note_id=note["id"], text_color=hex_to_rgba(self.theme.text_primary),
                 subtext_color=hex_to_rgba(self.theme.text_secondary), bg_color=hex_to_rgba(self.theme.surface),
-                font_px=dp(self.services.font_size)))
+                font_px=dp(self.services.font_size),
+                font_name=font_for_language(note.get("language"))))
 
     def _show_actions(self, note_id: int) -> None:
         choice_popup("Trashed note", self.theme, [
