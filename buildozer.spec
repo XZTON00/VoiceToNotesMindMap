@@ -18,27 +18,21 @@ fullscreen = 0
 icon.filename = assets/icons/app_icon.png
 presplash.filename = assets/icons/presplash.png
 
-# Offline application
+# No INTERNET permission: the app is fully offline.
 android.permissions = RECORD_AUDIO,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 
-# Android SDK configuration
 android.api = 33
 android.minapi = 24
 android.ndk = 25b
-android.sdk_path = /usr/local/lib/android/sdk
-android.skip_update = True
-
-# Supported architecture
 android.archs = arm64-v8a
 android.allow_backup = True
 
-# Native Vosk libraries
+# Native Vosk speech library (fetched by tools/fetch_assets.py). The app loads it
+# through ctypes (app/speech/vosk_binding.py); there is no Android build of the
+# `vosk` pip package, and sounddevice/PortAudio is not used on Android.
 android.add_libs_arm64_v8a = libs/arm64-v8a/*.so
-
-# Automatically accept SDK licences
 android.accept_sdk_license = True
 
 [buildozer]
-
 log_level = 2
 warn_on_root = 1
